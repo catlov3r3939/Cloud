@@ -1,0 +1,38 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151b" />
+    <title>Cloud</title>
+    <button class="add-file" id="file-add" type="button">Add File</button>
+    <input id="file-input" type="file" hidden />
+    <link rel="stylesheet" href="default" />
+  </head>
+  <body>
+    <main>
+      <header class="maintext">
+        <div class="cloud-mark" aria-hidden="true">☁</div>
+        <h1>Cloud</h1>
+        <p>Your files, gathered in one place.</p>
+      </header>
+
+      <section class="storage-card" aria-label="Cloud files">
+        <div class="list-heading" aria-hidden="true">
+          <span>File name</span>
+          <span>Size</span>
+        </div>
+        <div id="file-list" role="list" aria-label="Files">
+          <!-- Add one .file-object for each file, for example:
+          <div class="file-object" role="listitem">
+            <span class="file-name">notes.txt</span>
+            <span class="file-size">12 KB</span>
+          </div>
+          -->
+        </div>
+      </section>
+      <p class="hint">Add file entries inside the file list in the HTML.</p>
+    </main>
+    <script src="indexscript"></script>
+  </body>
+</html>
