@@ -8,7 +8,26 @@ const fs = require('fs');
 const { pipeline } = require('stream/promises');
 const { createReadStream } = require('fs');
 const sqlite = require('better-sqlite3');
+const dotenv = require('dotenv');
+const dateandtime = require('date-and-time');
+
+function logEvent(string, req) {
+    const dateObject = new Date();
+
+    console.log(`[${dateandtime.format(dateObject, 'MM/DD/YYYY')} ${dateandtime.format(dateObject, 'HH:mm:ss')}] (${req.ip}) - ${string}`);
+}
+
+dotenv.config();
 const PORT = 4000;
+
+console.log("CLOUD " + process.env.VERSION + "\n");
+
+console.log("Password and username for Cloud server is:\nPassword: " + process.env.PASSWORD + "\nUsername: " + process.env.USERNAME + "\n\n");
+console.log("Go to http://localhost:" + PORT + " to see your server.");
+
+if (process.env.BUILD != "FullProduct") {
+    console.log("NOTE: This app is not fully finished and might contain bugs. Please do not use for any professional reasons.");
+}
 
 const db = new sqlite('fileinfo.db');
 
@@ -42,7 +61,7 @@ function checkAuth(req) {
 
 passport.use(
     new LocalStrategy((username, password, done) => {
-        if (username === "username" && password === "password")
+        if (username === process.env.USERNAME && password === process.env.PASSWORD)
                 return done(null, { id: 1 });
         else {
             return done(null, false);
@@ -73,10 +92,8 @@ app.use(passport.initialize());
 app.use(passport.session());
 
 app.get("/", (req, res) => {
-    console.log("User on root page.");
-
     if (!checkAuth(req)) {
-        console.log("User redirected to login page.");
+        logEvent("User redirected to login page.", req);
         res.redirect("/login");
         return;
     }
@@ -94,7 +111,6 @@ app.get("/indexscript", (req, res, next) => {
 
 app.get("/login", function(req, res, next) {
     res.sendFile(path.join(__dirname, "items", "login.html"));
-    console.log("User at login page.");
 });
 
 app.get("/default", function(req, res, next) {
@@ -119,7 +135,7 @@ app.get("/download/:filename", async (req, res, next) => {
     res.setHeader("Content-Disposition", "attachment; filename=" + req.params.filename);
     await pipeline(readStream, res);
 
-    console.log('User has downloaded', req.params.filename + ".");
+    logEvent("FILE DOWNLOAD: " + req.params.filename + " --> " + req.ip, req);
 })
 
 app.get("/remove/:filename", function(req, res, next) {
@@ -135,6 +151,8 @@ app.get("/remove/:filename", function(req, res, next) {
 
     remove.run(req.params.filename);
     fs.unlinkSync(path.join(__dirname, "data", req.params.filename));
+
+    logEvent("FILE REMOVED: " + req.params.filename, req);
 
     res.sendStatus(200);
 })
@@ -165,10 +183,11 @@ app.post("/upload", async function(req, res, next) {
     const stats = fs.statSync(path.join(__dirname, "data", fileName)); // Get stats of file that was written.
     insert.run(fileName, stats.size); // Add file to database (in the files Table)
 
+    logEvent("NEW FILE UPLOADED: " + fileName, req);
+
     res.sendStatus(200);
 })
 
 app.listen(PORT, function(err) {
     if (err) console.log("ERROR!");
-    console.log("Listening on port", PORT + ".\n");
 });
