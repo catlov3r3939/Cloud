@@ -8,6 +8,11 @@ function downloadURI(uri)
     link.click();
 }
 
+function redirectToErrorPage()
+{
+  window.href = '/error';
+};
+
 async function removeFile(filename)
 {
   const response = await fetch('/remove/' + filename);
@@ -110,13 +115,17 @@ document.getElementById('file-input').addEventListener('change', async function(
     const file = event.target.files[0];
     
     console.log("Sending fetch to /upload.");
-    await fetch('/upload', {
+    const response = await fetch('/upload', {
         method: 'POST',
         headers: {'Content-Type': 'application/octet-stream', 'X-FileName': event.target.files[0].name},
         body: file,
     });
 
-    location.reload();
+    if (!response.ok) {
+      redirectToErrorPage();
+    } else {
+      window.reload();
+    }
 });
 
 

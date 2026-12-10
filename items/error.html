@@ -1,0 +1,59 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151b" />
+    <title>Cloud | Error</title>
+    <link rel="stylesheet" href="/default" />
+    <style>
+      .error-card {
+        padding: 36px;
+        border: 1px solid rgba(151, 185, 205, .19);
+        border-radius: 20px;
+        background: linear-gradient(145deg, rgba(27, 38, 47, .96), rgba(20, 27, 34, .97));
+        box-shadow: 0 24px 70px rgba(0, 0, 0, .38);
+        text-align: center;
+      }
+
+      .error-card p {
+        margin: 12px 0 26px;
+        color: #93a2ae;
+      }
+
+      .home-button {
+        display: inline-block;
+        padding: 12px 20px;
+        border: 1px solid rgba(119, 255, 181, .35);
+        border-radius: 8px;
+        background: linear-gradient(135deg, #17d77a, #08ad60);
+        color: #061b11;
+        font-weight: 700;
+        text-decoration: none;
+        transition: transform .2s ease, filter .2s ease;
+      }
+
+      .home-button:hover {
+        transform: translateY(-2px);
+        filter: brightness(1.12);
+      }
+
+      .home-button:focus-visible {
+        outline: 2px solid #65c9ff;
+        outline-offset: 4px;
+      }
+    </style>
+  </head>
+  <body>
+    <main>
+      <section class="error-card" aria-labelledby="error-title">
+        <header>
+          <div class="cloud-mark" aria-hidden="true">!</div>
+          <h1 id="error-title">An error has occurred</h1>
+          <p>Something went wrong. Please return to the home page and try again.</p>
+        </header>
+        <a class="home-button" href="/">Back to home</a>
+      </section>
+    </main>
+  </body>
+</html>

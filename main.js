@@ -23,7 +23,7 @@ const PORT = 4000;
 console.log("CLOUD " + process.env.VERSION + "\n");
 
 console.log("Password and username for Cloud server is:\nPassword: " + process.env.PASSWORD + "\nUsername: " + process.env.USERNAME + "\n\n");
-console.log("Go to http://localhost:" + PORT + " to see your server.");
+console.log("Go to http://localhost:" + PORT + "/ to see your server.");
 
 if (process.env.BUILD != "FullProduct") {
     console.log("NOTE: This app is not fully finished and might contain bugs. Please do not use for any professional reasons.");
@@ -115,6 +115,10 @@ app.get("/login", function(req, res, next) {
 
 app.get("/default", function(req, res, next) {
     res.sendFile(path.join(__dirname, "items", "default.css"));
+});
+
+app.get("/error", function(req, res, next) {
+    res.sendFile(path.join(__dirname, 'items', 'error.html'));
 });
 
 app.get("/download/:filename", async (req, res, next) => {
