@@ -132,6 +132,12 @@ app.use(
 app.use(passport.initialize());
 app.use(passport.session());
 
+app.get("favicon.ico", (req, res, next) => {
+    logEvent("Gotten favicon.ico.", req);
+    res.setHeader('Content-Type', 'image/x-icon');
+    res.sendFile(path.join(__dirname, "items", "cloud-icon.ico"));
+})
+
 app.get("/", (req, res) => {
     if (!checkAuth(req)) {
         logEvent("User redirected to login page.", req);
