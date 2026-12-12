@@ -172,7 +172,7 @@ app.get("/download/:filename", async (req, res, next) => {
         return;
     }
 
-    if (!exists.get(req.params.filename).found)
+    if (!exists.get(req.params.filename, req.user.id).found)
     {
         res.sendStatus(404);
         return;
@@ -195,7 +195,7 @@ app.get("/remove/:filename", function(req, res, next) {
         return;
     }
 
-    if (!exists.get(req.params.filename).found) {
+    if (!exists.get(req.params.filename, req.user.id).found) {
         res.sendStatus(404);
         return;
     }
