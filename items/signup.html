@@ -1,0 +1,33 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151b" />
+    <title>Cloud | Sign up</title>
+    <link rel="stylesheet" href="/default" />
+  </head>
+  <body>
+    <main class="auth-card">
+      <header>
+        <div class="cloud-mark" aria-hidden="true">☁</div>
+        <h1>Create an account</h1>
+        <p>Sign up to start storing your files.</p>
+      </header>
+
+      <form class="auth-form" action="/signup/post" method="POST">
+        <div class="form-group">
+          <label for="username">Username</label>
+          <input id="username" name="username" type="text" autocomplete="username" required />
+        </div>
+        <div class="form-group">
+          <label for="password">Password</label>
+          <input id="password" name="password" type="password" autocomplete="new-password" required />
+        </div>
+        <button class="auth-submit" type="submit">Sign up</button>
+      </form>
+
+      <p class="auth-footer">Already have an account? <a href="/login">Sign in</a></p>
+    </main>
+  </body>
+</html>

@@ -5,11 +5,15 @@
     <meta name="viewport" content="width=device-width, initial-scale=1" />
     <meta name="theme-color" content="#10151b" />
     <title>Cloud</title>
-    <button class="add-file" id="file-add" type="button">Add File</button>
-    <input id="file-input" type="file" hidden />
     <link rel="stylesheet" href="default" />
   </head>
   <body>
+    <form action="/logout" method="POST">
+      <button class="log-out" type="submit">Sign Out</button>
+    </form>
+    <button class="add-file" id="file-add" type="button">Add File</button>
+    <input id="file-input" type="file" hidden />
+
     <main>
       <header class="maintext">
         <div class="cloud-mark" aria-hidden="true">☁</div>

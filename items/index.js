@@ -8,6 +8,16 @@ function downloadURI(uri)
     link.click();
 }
 
+async function whoAmI() {
+  const response = await fetch('/whoami');
+
+  if (!response.ok) {
+    return;
+  }
+
+  return response.json();
+}
+
 function redirectToErrorPage()
 {
   window.href = '/error';
@@ -41,6 +51,11 @@ function formatFileSize(bytes) {
 
 async function reloadFiles()
 {
+  const user = await whoAmI();
+
+  if (!user)
+    return;
+
   const div = document.getElementById("file-list");
 
   while (div.firstChild)
@@ -48,7 +63,7 @@ async function reloadFiles()
     div.removeChild(div.firstChild);
   }
 
-  const response = await fetch("/getlist");
+  const response = await fetch("/getlist/" + user.id);
   const json = await response.json();
 
   for (let i = 0; i < json.length; i++) {
@@ -124,7 +139,7 @@ document.getElementById('file-input').addEventListener('change', async function(
     if (!response.ok) {
       redirectToErrorPage();
     } else {
-      window.reload();
+      window.location.reload();
     }
 });
 

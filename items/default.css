@@ -85,6 +85,75 @@ header p {
     box-shadow: 0 30px 80px rgba(0, 0, 0, .42), 0 0 32px rgba(72, 153, 201, .08);
 }
 
+/* Sign up form */
+.auth-card {
+    width: min(100%, 440px);
+    padding: 32px;
+    border: 1px solid rgba(151, 185, 205, .19);
+    border-radius: 20px;
+    background: linear-gradient(145deg, rgba(27, 38, 47, .96), rgba(20, 27, 34, .97));
+    box-shadow: 0 24px 70px rgba(0, 0, 0, .38);
+}
+
+.auth-form {
+    display: grid;
+    gap: 18px;
+}
+
+.form-group label {
+    display: block;
+    margin-bottom: 8px;
+    color: #b8c5d9;
+    font-size: .9rem;
+}
+
+.form-group input {
+    width: 100%;
+    padding: 12px 14px;
+    border: 1px solid #33415c;
+    border-radius: 8px;
+    background: #0e1523;
+    color: #eef3f7;
+    font: inherit;
+}
+
+.form-group input:focus {
+    border-color: #78aaff;
+    outline: 2px solid rgba(120, 170, 255, .25);
+}
+
+.auth-submit {
+    padding: 12px 18px;
+    border: 1px solid rgba(119, 255, 181, .35);
+    border-radius: 8px;
+    background: linear-gradient(135deg, #17d77a, #08ad60);
+    color: #061b11;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+}
+
+.auth-submit:hover {
+    filter: brightness(1.1);
+}
+
+.auth-submit:focus-visible,
+.auth-footer a:focus-visible {
+    outline: 2px solid #65c9ff;
+    outline-offset: 4px;
+}
+
+.auth-footer {
+    margin: 22px 0 0;
+    color: #91a1ad;
+    text-align: center;
+    font-size: .9rem;
+}
+
+.auth-footer a {
+    color: #b8e7ff;
+}
+
 /* Column headers */
 .file-header {
     display: grid;
@@ -277,6 +346,39 @@ header p {
     outline-offset: 4px;
 }
 
+/* Sign out button */
+.log-out {
+    position: fixed;
+    z-index: 2;
+    top: 22px;
+    left: 24px;
+    padding: 11px 18px;
+    border: 1px solid rgba(255, 190, 190, .3);
+    border-radius: 11px;
+    background: linear-gradient(135deg, #e34b4b, #b92d3c);
+    color: #fff;
+    font: inherit;
+    font-weight: 700;
+    cursor: pointer;
+    box-shadow: 0 8px 24px rgba(196, 40, 55, .2), inset 0 1px rgba(255, 255, 255, .18);
+    transition: transform .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.log-out:hover {
+    transform: translateY(-2px);
+    filter: brightness(1.08);
+    box-shadow: 0 12px 30px rgba(196, 40, 55, .32), inset 0 1px rgba(255, 255, 255, .2);
+}
+
+.log-out:active {
+    transform: translateY(0) scale(.98);
+}
+
+.log-out:focus-visible {
+    outline: 2px solid #65c9ff;
+    outline-offset: 4px;
+}
+
 @keyframes rise-in {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
@@ -296,6 +398,11 @@ header p {
     .add-file {
         top: 14px;
         right: 14px;
+    }
+
+    .log-out {
+        top: 14px;
+        left: 14px;
     }
 
     .file-object,

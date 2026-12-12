@@ -34,20 +34,48 @@ const db = new sqlite('fileinfo.db');
 db.exec(`
     CREATE TABLE IF NOT EXISTS files (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
+    userId INTEGER NOT NULL,
     filename TEXT NOT NULL,
     filesize INTEGER NOT NULL
     )
 `);
 
-const insert = db.prepare('INSERT INTO files (filename, filesize) VALUES (?, ?)');
+db.exec(`
+    CREATE TABLE IF NOT EXISTS users (
+    id INTEGER PRIMARY KEY AUTOINCREMENT,
+    username TEXT NOT NULL,
+    password TEXT NOT NULL
+    )
+`);
+
+const insert = db.prepare(`INSERT INTO files (userId, filename, filesize) VALUES (?, ?, ?)`);
 
 const remove = db.prepare(`DELETE FROM files WHERE filename = ?`);
+
+const signUp = db.prepare(`INSERT INTO users (username, password) VALUES (?, ?)`);
 
 const exists = db.prepare(`
     SELECT EXISTS (
         SELECT 1 FROM Files
-        WHERE fileName = ?
+        WHERE fileName = ? AND userId = ?
     ) AS found
+`);
+
+const userFound = db.prepare(`
+    SELECT EXISTS (
+        SELECT 1 FROM users
+        WHERE username = ?
+    ) AS found
+`);
+
+const signIn = db.prepare(`
+    SELECT * FROM users
+    WHERE username = ? AND password = ?
+`);
+
+const getUserById = db.prepare(`
+    SELECT * FROM users
+    WHERE id = ?
 `);
 
 const app = express();
@@ -59,12 +87,24 @@ function checkAuth(req) {
         return false;
 } 
 
+function userFolderManage(username) {
+    const loc = path.join(__dirname, 'data', username);
+
+    if (!fs.existsSync(loc)) {
+        fs.mkdir(loc, () => {});
+    }
+
+    return loc;
+}
+
 passport.use(
     new LocalStrategy((username, password, done) => {
-        if (username === process.env.USERNAME && password === process.env.PASSWORD)
-                return done(null, { id: 1 });
-        else {
+        const user = signIn.get(username, password);
+
+        if (!user) {
             return done(null, false);
+        } else {
+            return done(null, { id: user.id} );
         }
     })
 );
@@ -73,8 +113,9 @@ app.use(express.urlencoded({ extended: true }))
 
 passport.serializeUser((user, done) => done(null, user.id));
 passport.deserializeUser((id, done) => {
-    if (id === 1) return done(null, { id: 1 });
-    done(null, false);
+    const user = db.prepare('SELECT id FROM users WHERE id = ?').get(id);
+    if (!user) return done(null, false);
+    done(null, { id: user.id });
 });
 
 app.use(
@@ -113,6 +154,10 @@ app.get("/login", function(req, res, next) {
     res.sendFile(path.join(__dirname, "items", "login.html"));
 });
 
+app.get("/signup", function(req, res) {
+    res.sendFile(path.join(__dirname, "items", "signup.html"));
+});
+
 app.get("/default", function(req, res, next) {
     res.sendFile(path.join(__dirname, "items", "default.css"));
 });
@@ -133,7 +178,9 @@ app.get("/download/:filename", async (req, res, next) => {
         return;
     }
 
-    const readStream = createReadStream(path.join(__dirname, "data", req.params.filename));
+    const userFolder = getUserById.get(req.user.id).username;
+
+    const readStream = createReadStream(path.join(userFolder, req.params.filename));
 
     res.setHeader("Content-Type", "application/octet-stream");
     res.setHeader("Content-Disposition", "attachment; filename=" + req.params.filename);
@@ -154,7 +201,9 @@ app.get("/remove/:filename", function(req, res, next) {
     }
 
     remove.run(req.params.filename);
-    fs.unlinkSync(path.join(__dirname, "data", req.params.filename));
+
+    const userFolder = userFolderManage(getUserById.get(req.user.id).username);
+    fs.unlinkSync(path.join(userFolder, req.params.filename));
 
     logEvent("FILE REMOVED: " + req.params.filename, req);
 
@@ -166,31 +215,79 @@ app.post("/login/password", passport.authenticate('local', {
     failureRedirect: '/login'
 }));
 
-app.get("/getlist", (req, res, next) => {
-    const files = db.prepare('SELECT * FROM files').all();
+app.get('/whoami', (req, res, next) => {
+    if (!checkAuth(req)) {
+        res.redirect('/login');
+        return;
+    }
+
+    user = db.prepare(`SELECT * FROM users WHERE id = ?`).get(req.user.id);
+
+    var obj = new Object();
+    obj.username = user.username;
+    obj.id = req.user.id;
+
+    res.send(JSON.stringify(obj));
+})
+
+app.get("/getlist/:userId", (req, res, next) => {
+    if (!checkAuth(req) || req.user.id != req.params.userId) {
+        res.redirect('/login');
+        return;
+    }
+
+    const files = db.prepare('SELECT * FROM files WHERE userId = ?').all(req.params.userId);
     const json = JSON.stringify(files);
 
     res.setHeader("Content-Type", "application/json");
     res.send(json);
 });
 
+app.post("/signup/post", (req,res) => {
+    if (userFound.get(req.body.username).found) {
+        res.sendStatus(409);
+        return;
+    }
+
+    signUp.run(req.body.username, req.body.password);
+    userFolderManage(req.body.username);
+
+    logEvent("USER ADDED: " + req.body.username, req);
+    res.redirect('/login');
+
+    return;
+})
+
+app.post('/logout', (req, res, next) => {
+    req.logout(function(err) {
+        if (err) { return next(err); }
+        res.redirect('/login');
+    });
+});
+
 app.post("/upload", async function(req, res, next) {
+    if (!checkAuth(req)) {
+        res.redirect('/login');
+    }
+
     const fileName = req.get("X-FileName");
-    if (exists.get(fileName).found)
+    if (exists.get(fileName, req.user.id).found)
     {
         res.sendStatus(409);
         return;
     }
 
-    await pipeline(req, fs.createWriteStream(path.join(__dirname, 'data', fileName), { flags: 'wx' }));
+    const userFolder = userFolderManage(getUserById.get(req.user.id).username);
 
-    const stats = fs.statSync(path.join(__dirname, "data", fileName)); // Get stats of file that was written.
-    insert.run(fileName, stats.size); // Add file to database (in the files Table)
+    await pipeline(req, fs.createWriteStream(path.join(userFolder, fileName), { flags: 'wx' }));
+
+    const stats = fs.statSync(path.join(userFolder, fileName)); // Get stats of file that was written.
+    insert.run(req.user.id, fileName, stats.size); // Add file to database (in the files Table)
 
     logEvent("NEW FILE UPLOADED: " + fileName, req);
 
     res.sendStatus(200);
-})
+});
 
 app.listen(PORT, function(err) {
     if (err) console.log("ERROR!");

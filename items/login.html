@@ -4,6 +4,7 @@
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>Cloud | Login</title>
+    <link rel="stylesheet" href="/default">
 
     <style>
         * {
@@ -99,10 +100,37 @@
             font-size: 12px;
             color: #65738b;
         }
+
+        .signup-link {
+            position: fixed;
+            top: 22px;
+            right: 24px;
+            padding: 11px 18px;
+            border: 1px solid rgba(191, 255, 220, .28);
+            border-radius: 11px;
+            background: linear-gradient(135deg, #17d77a, #08ad60);
+            color: #061b11;
+            font-weight: bold;
+            text-decoration: none;
+            box-shadow: 0 8px 24px rgba(10, 196, 100, .2);
+            transition: transform .2s ease, filter .2s ease;
+        }
+
+        .signup-link:hover {
+            transform: translateY(-2px);
+            filter: brightness(1.08);
+        }
+
+        .signup-link:focus-visible {
+            outline: 2px solid #65c9ff;
+            outline-offset: 4px;
+        }
     </style>
 </head>
 
 <body>
+
+    <a class="signup-link" href="/signup">Sign up</a>
 
     <main class="container">
 
