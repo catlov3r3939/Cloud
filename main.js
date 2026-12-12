@@ -240,7 +240,7 @@ app.get("/getlist/:userId", (req, res, next) => {
     const json = JSON.stringify(files);
 
     res.setHeader("Content-Type", "application/json");
-    res.setHeader("Cache-Control:", "private, no-store, max-age=0");
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
     res.send(json);
 });
 
