@@ -240,6 +240,7 @@ app.get("/getlist/:userId", (req, res, next) => {
     const json = JSON.stringify(files);
 
     res.setHeader("Content-Type", "application/json");
+    res.setHeader("Cache-Control:", "private, no-store, max-age=0");
     res.send(json);
 });
 
@@ -268,6 +269,7 @@ app.post('/logout', (req, res, next) => {
 app.post("/upload", async function(req, res, next) {
     if (!checkAuth(req)) {
         res.redirect('/login');
+        return
     }
 
     const fileName = req.get("X-FileName");
