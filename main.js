@@ -91,7 +91,7 @@ function userFolderManage(username) {
     const loc = path.join(__dirname, 'data', username);
 
     if (!fs.existsSync(loc)) {
-        fs.mkdir(loc, () => {});
+        fs.mkdirSync(loc);
     }
 
     return loc;
@@ -178,7 +178,7 @@ app.get("/download/:filename", async (req, res, next) => {
         return;
     }
 
-    const userFolder = getUserById.get(req.user.id).username;
+    const userFolder = userFolderManage(getUserById.get(req.user.id).username);
 
     const readStream = createReadStream(path.join(userFolder, req.params.filename));
 
