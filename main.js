@@ -10,11 +10,19 @@ const { createReadStream } = require('fs');
 const sqlite = require('better-sqlite3');
 const dotenv = require('dotenv');
 const dateandtime = require('date-and-time');
+const bcrypt = require('bcrypt');
 
 function logEvent(string, req) {
     const dateObject = new Date();
 
     console.log(`[${dateandtime.format(dateObject, 'MM/DD/YYYY')} ${dateandtime.format(dateObject, 'HH:mm:ss')}] (${req.ip}) - ${string}`);
+}
+
+function hashedPassword(password) {
+    const saltRounds = 10;
+
+    const salt = bcrypt.genSaltSync(saltRounds);
+    return bcrypt.hashSync(password, salt);
 }
 
 dotenv.config();
@@ -44,15 +52,15 @@ db.exec(`
     CREATE TABLE IF NOT EXISTS users (
     id INTEGER PRIMARY KEY AUTOINCREMENT,
     username TEXT NOT NULL,
-    password TEXT NOT NULL
+    hash TEXT NOT NULL
     )
 `);
 
 const insert = db.prepare(`INSERT INTO files (userId, filename, filesize) VALUES (?, ?, ?)`);
 
-const remove = db.prepare(`DELETE FROM files WHERE filename = ?`);
+const remove = db.prepare(`DELETE FROM files WHERE filename = ? AND userId = ?`);
 
-const signUp = db.prepare(`INSERT INTO users (username, password) VALUES (?, ?)`);
+const signUp = db.prepare(`INSERT INTO users (username, hash) VALUES (?, ?)`);
 
 const exists = db.prepare(`
     SELECT EXISTS (
@@ -70,7 +78,7 @@ const userFound = db.prepare(`
 
 const signIn = db.prepare(`
     SELECT * FROM users
-    WHERE username = ? AND password = ?
+    WHERE username = ?
 `);
 
 const getUserById = db.prepare(`
@@ -99,9 +107,9 @@ function userFolderManage(username) {
 
 passport.use(
     new LocalStrategy((username, password, done) => {
-        const user = signIn.get(username, password);
+        const user = signIn.get(username);
 
-        if (!user) {
+        if (!user || !bcrypt.compareSync(password, user.hash)) {
             return done(null, false);
         } else {
             return done(null, { id: user.id} );
@@ -206,7 +214,7 @@ app.get("/remove/:filename", function(req, res, next) {
         return;
     }
 
-    remove.run(req.params.filename);
+    remove.run(req.params.filename, req.user.id);
 
     const userFolder = userFolderManage(getUserById.get(req.user.id).username);
     fs.unlinkSync(path.join(userFolder, req.params.filename));
@@ -256,7 +264,7 @@ app.post("/signup/post", (req,res) => {
         return;
     }
 
-    signUp.run(req.body.username, req.body.password);
+    signUp.run(req.body.username, hashedPassword(req.body.password));
     userFolderManage(req.body.username);
 
     logEvent("USER ADDED: " + req.body.username, req);
