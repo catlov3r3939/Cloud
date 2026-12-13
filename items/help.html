@@ -1,0 +1,105 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151b" />
+    <meta name="description" content="A plain-language guide to using Cloud file storage." />
+    <title>Cloud | Help</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="/default" />
+    <style>
+      .help-page { width: min(100%, 820px); }
+      .help-top { display: flex; justify-content: space-between; align-items: center; gap: 12px; margin-bottom: 18px; }
+      .help-top a, .help-page a { color: #b8e7ff; }
+      .help-top a { text-decoration: none; }
+      .help-card { padding: clamp(22px, 5vw, 42px); }
+      .help-card header { margin-bottom: 28px; }
+      .help-card h1 { margin-bottom: 8px; }
+      .help-card header p, .help-intro, .help-note { color: #aab8c3; line-height: 1.65; }
+      .help-section { padding: 22px 0; border-top: 1px solid rgba(151, 185, 205, .16); }
+      .help-section h2 { margin: 0 0 10px; color: #dcecf5; font-size: 1.2rem; }
+      .help-section p, .help-section li { color: #b8c5ce; line-height: 1.7; }
+      .help-section p { margin: 8px 0; }
+      .help-section ul, .help-section ol { padding-left: 22px; }
+      .help-section li + li { margin-top: 6px; }
+      .help-note { margin-top: 14px; padding: 13px 15px; border-left: 3px solid #78c8e8; border-radius: 6px; background: rgba(72, 153, 201, .09); }
+      .help-footer { padding-top: 20px; border-top: 1px solid rgba(151, 185, 205, .16); color: #91a1ad; font-size: .9rem; line-height: 1.6; }
+      @media (max-width: 520px) { .help-top { align-items: flex-start; flex-direction: column; } }
+    </style>
+  </head>
+  <body>
+    <main class="help-page">
+      <nav class="help-top" aria-label="Help navigation">
+        <a href="/">← Back to Cloud</a>
+        <a href="/login">Sign in</a>
+      </nav>
+
+      <article class="storage-card help-card">
+        <header>
+          <div class="cloud-mark" aria-hidden="true">☁</div>
+          <h1>Cloud Help</h1>
+          <p>A straightforward guide to storing and managing files on this Cloud server.</p>
+        </header>
+
+        <p class="help-intro">Cloud is a self-hosted file storage app. The person who runs the server controls the computer and storage that make it work. This guide describes the features currently available in this version.</p>
+
+        <section class="help-section" aria-labelledby="getting-started">
+          <h2 id="getting-started">Getting started</h2>
+          <ol>
+            <li>Choose <strong>Sign up</strong> and create a username and password.</li>
+            <li>Sign in with that account to open your file list.</li>
+            <li>Choose <strong>Add File</strong>, then pick a file from your device.</li>
+          </ol>
+          <p>Your account is for this Cloud server. It is not automatically connected to a Google, Microsoft, or other online account.</p>
+        </section>
+
+        <section class="help-section" aria-labelledby="manage-files">
+          <h2 id="manage-files">Uploading, downloading, and deleting</h2>
+          <ul>
+            <li><strong>Upload:</strong> Choose <strong>Add File</strong> and select a file. When the upload finishes, the page reloads and the file should appear in your list.</li>
+            <li><strong>Download:</strong> Choose <strong>Download</strong> beside a file to save a copy to your device.</li>
+            <li><strong>Delete:</strong> Choose <strong>Delete</strong> to remove a file from this server. Deletion is permanent in the current version; there is no recycle bin or undo.</li>
+            <li><strong>File names:</strong> A file with the same name as one already in your account cannot be uploaded again. Rename the new copy on your device first.</li>
+          </ul>
+          <p>The list shows each file's name and size. The current interface does not provide folders, previews, search, sharing links, or a progress bar.</p>
+        </section>
+
+        <section class="help-section" aria-labelledby="storage">
+          <h2 id="storage">Where files are stored</h2>
+          <p>The server saves uploaded file contents in a <code>data</code> folder, with a separate folder for each account. Account and file-list information is stored in SQLite database files in the Cloud project directory.</p>
+          <p>This is storage on the server computer, not automatically a copy in a commercial cloud service. The server owner is responsible for keeping the computer and storage available.</p>
+          <div class="help-note"><strong>Keep a backup.</strong> Cloud does not currently make backups or provide file recovery. Keep another copy of important files somewhere safe. Ask the server owner where backups are kept before relying on this server.</div>
+        </section>
+
+        <section class="help-section" aria-labelledby="privacy">
+          <h2 id="privacy">Accounts and privacy</h2>
+          <ul>
+            <li>Use a unique password that you do not use for another service. The current app has no password-reset feature.</li>
+            <li>Your files are associated with your account, and the app's file list and download routes check the signed-in account.</li>
+            <li>The server owner operates the machine and can access its stored data and server logs. Do not upload anything you would not want the server owner to be able to access.</li>
+            <li>Current server logs can include event times, network addresses, usernames, and uploaded, downloaded, or deleted file names.</li>
+            <li>Cloud does not currently explain or offer controls for log retention, storage quotas, or encryption of files at rest. Ask the server owner about their setup.</li>
+          </ul>
+          <p>A local network address such as <code>192.168.1.215</code> identifies a device on a home or office network. It is different from a public internet address. The address and who can reach this server depend on the network and server configuration.</p>
+        </section>
+
+        <section class="help-section" aria-labelledby="sessions">
+          <h2 id="sessions">Signing in and out</h2>
+          <p>Your browser uses a session cookie to remember that you signed in. In the current configuration, sessions expire after about five minutes, and restarting the server can sign users out. Choose <strong>Sign Out</strong> when you finish on a shared device.</p>
+        </section>
+
+        <section class="help-section" aria-labelledby="limits">
+          <h2 id="limits">Availability and limits</h2>
+          <p>You can use Cloud only while the server is running and your device can reach it over the network. If the page does not load or an upload fails, check your connection and contact the person who runs the server.</p>
+          <p>This version does not show a storage quota or publish a maximum upload size. Available space and practical file-size limits depend on the server's disk, configuration, and network. Ask the server owner before uploading very large files.</p>
+          <div class="help-note"><strong>For the server owner:</strong> This project is a basic self-hosted app and is not ready to be exposed to the public internet without further security review and hardening. Use it only with a setup you understand and trust.</div>
+        </section>
+
+        <footer class="help-footer">
+          This guide describes the current Cloud app. Some controls and protections may depend on how the server owner has configured the server. For access, account, storage, or backup questions, contact that person.
+        </footer>
+      </article>
+    </main>
+  </body>
+</html>

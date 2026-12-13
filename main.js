@@ -305,6 +305,10 @@ app.post("/upload", async function(req, res, next) {
     res.sendStatus(200);
 });
 
+app.get('/help', (req, res, next) => {
+    res.sendFile(path.join(__dirname, 'items', 'help.html'));
+});
+
 app.listen(PORT, function(err) {
     if (err) console.log("ERROR!");
 });
