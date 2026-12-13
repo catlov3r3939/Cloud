@@ -1,6 +1,8 @@
 const button = document.getElementById("file-add");
 const fileInput = document.getElementById("file-input");
 
+let totalSize = 0;
+
 function downloadURI(uri) 
 {
     var link = document.createElement("a");
@@ -46,11 +48,12 @@ function formatFileSize(bytes) {
         i++;
     }
 
-    return `${bytes.toFixed(2)} ${units[i]}`;
+    return `${Math.round(bytes.toFixed(2))} ${units[i]}`;
 }
 
 async function reloadFiles()
 {
+  totalSize = 0;
   const user = await whoAmI();
 
   if (!user)
@@ -68,6 +71,7 @@ async function reloadFiles()
 
   for (let i = 0; i < json.length; i++) {
     const file = json[i];
+    totalSize += file.filesize;
 
     const childDiv = document.createElement("div");
     childDiv.classList.add("file-object");
@@ -108,6 +112,9 @@ async function reloadFiles()
 
     div.appendChild(childDiv);
   }
+
+  const totalSizeLabel = document.getElementById("totalSizeLabel");
+  totalSizeLabel.textContent = "You currently have " + formatFileSize(totalSize) + " of data uploaded.";
 }
 
 reloadFiles();
