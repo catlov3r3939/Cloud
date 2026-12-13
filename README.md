@@ -1,38 +1,46 @@
 # Cloud
 
-Cloud is a small, self-hosted file storage web app built with Node.js and Express. Users can create an account, sign in, upload files, view their file names and sizes, download files, and delete them.
+Cloud is a simple, self-hosted place to keep your files. Run it on a computer you control, open it in a web browser, and manage your files through a clean web interface.
 
-## Setup
+## What you can do
 
-Run this one-line command from the Cloud project directory to install the dependencies and create the required `data` directory:
+- Create an account and sign in with a username and password.
+- Upload files from your device.
+- See your uploaded files in one list, with their names and sizes.
+- Download a file whenever you need a copy.
+- Delete files you no longer want stored on the server.
+- Keep each account's file list and stored files associated with that account.
+
+Cloud stores file contents on the computer running the server, rather than automatically sending them to a third-party cloud storage service. The server owner controls the computer, its storage, and who can reach Cloud over the network.
+
+## Get started
+
+Install the dependencies from the Cloud project directory:
 
 ```sh
-npm install && mkdir -p data
+npm install
 ```
 
-If you are starting from another directory, change into the Cloud directory first, for example:
-
-```sh
-cd /path/to/Cloud && npm install && mkdir -p data
-```
-
-The `data` directory must be located directly inside the Cloud directory. The app creates a subdirectory there for each account and stores that user's uploaded files in it. Keep this directory in place if you want to retain uploaded files. SQLite database files are created in the project directory when the server runs.
-
-## Run
-
-Start the server from the Cloud directory:
+Start Cloud:
 
 ```sh
 node main.js
 ```
 
-Then open [http://localhost:4000](http://localhost:4000) in a browser. Use the sign-up link to create an account, then sign in and upload files.
+The app creates its required `data` directory automatically. Once the server starts, open [http://localhost:4000](http://localhost:4000), choose **Sign up** to create an account, and then sign in.
 
-## How it works
+## Your files and account
 
-- `main.js` runs the Express server on port 4000 and defines the sign-up, login, logout, upload, listing, download, and delete routes.
-- Passport Local handles username and password sign-in. Express sessions keep a user signed in while the session is active.
-- SQLite stores account records and each uploaded file's owner, name, and size. The uploaded file contents are stored under `data/<username>/`.
-- The pages and browser-side file list code are in `items/`. The browser requests the server routes to upload, list, download, and delete files.
+Uploaded files are stored under `data/`, in a separate folder for each account. Account and file-list information is stored in SQLite database files in the project directory. Keep these files if you want to preserve accounts and uploaded files. Make backups separately; Cloud does not currently create backups or provide deleted-file recovery.
 
-The current project is a basic development app. Review its authentication and upload handling before exposing it to the internet or using it for important files.
+Each account has its own file list. Files with duplicate names in the same account are not accepted, so rename a new copy before uploading it. The current interface supports uploading, listing, downloading, and deleting files; it does not currently include folders, file sharing, previews, or a recycle bin.
+
+## Network access
+
+By default, open Cloud on the same computer using `http://localhost:4000`. Access from another device depends on how the server computer and your local network are configured. A local network address is different from a public internet address.
+
+## Privacy and security
+
+The server owner operates the machine and can access its stored files and server logs. Logs may include event times, network addresses, usernames, and file names. Use a unique password, sign out on shared devices, and do not upload sensitive files unless you trust the server owner and their setup.
+
+This project is a basic self-hosted app. Review and harden its security before exposing it to the public internet or using it for important files.

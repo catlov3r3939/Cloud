@@ -12,6 +12,10 @@ const dotenv = require('dotenv');
 const dateandtime = require('date-and-time');
 const bcrypt = require('bcrypt');
 
+if (!existsSync(path.join(__dirname, 'data'))) {
+    fs.mkdirSync(path.join(__dirname, 'data'));
+}
+
 function logEvent(string, req) {
     const dateObject = new Date();
 
