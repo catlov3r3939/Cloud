@@ -12,7 +12,7 @@ const dotenv = require('dotenv');
 const dateandtime = require('date-and-time');
 const bcrypt = require('bcrypt');
 
-if (!existsSync(path.join(__dirname, 'data'))) {
+if (!fs.existsSync(path.join(__dirname, 'data'))) {
     fs.mkdirSync(path.join(__dirname, 'data'));
 }
 
@@ -23,7 +23,7 @@ function logEvent(string, req) {
 }
 
 function hashedPassword(password) {
-    const saltRounds = 10;
+    const saltRounds = 11;
 
     const salt = bcrypt.genSaltSync(saltRounds);
     return bcrypt.hashSync(password, salt);
