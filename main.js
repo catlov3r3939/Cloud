@@ -29,6 +29,20 @@ function hashedPassword(password) {
     return bcrypt.hashSync(password, salt);
 }
 
+function getDirectorySize(path) {
+    let totalSize = 0;
+
+    fs.readdir(path, function(err, files) {
+        files.forEach(function(file) {
+            var stats = fs.statSync(path.join(path, file));
+
+            totalSize += stats.size;
+        })
+    });
+
+    return totalSize;
+}
+
 dotenv.config();
 const PORT = 4000;
 
@@ -291,6 +305,8 @@ app.post("/upload", async function(req, res, next) {
     }
 
     const fileName = req.get("X-FileName");
+    const fileSize = req.get("X-FileSize");
+
     if (exists.get(fileName, req.user.id).found)
     {
         res.sendStatus(409);
@@ -298,6 +314,11 @@ app.post("/upload", async function(req, res, next) {
     }
 
     const userFolder = userFolderManage(getUserById.get(req.user.id).username);
+
+    if (getDirectorySize(userFolder) + parseInt(fileSize) >= process.env.LIMIT) {
+        res.sendStatus(413);
+        return;
+    }
 
     await pipeline(req, fs.createWriteStream(path.join(userFolder, fileName), { flags: 'wx' }));
 
@@ -312,6 +333,10 @@ app.post("/upload", async function(req, res, next) {
 app.get('/help', (req, res, next) => {
     res.sendFile(path.join(__dirname, 'items', 'help.html'));
 });
+
+app.get('/errorjs', (req, res, next) => {
+    res.sendFile(path.join(__dirname, 'items', 'error.js'));
+})
 
 app.listen(PORT, function(err) {
     if (err) console.log("ERROR!");

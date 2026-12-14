@@ -20,9 +20,9 @@ async function whoAmI() {
   return response.json();
 }
 
-function redirectToErrorPage()
+function redirectToErrorPage(error)
 {
-  window.href = '/error';
+  window.location.href = '/error?error=' + error;
 };
 
 async function removeFile(filename)
@@ -48,7 +48,7 @@ function formatFileSize(bytes) {
         i++;
     }
 
-    return `${Math.round(bytes.toFixed(2))} ${units[i]}`;
+    return `${Math.round(bytes * 10) / 10} ${units[i]}`;
 }
 
 async function reloadFiles()
@@ -134,20 +134,26 @@ function readFile(file, funct) {
 }
 
 document.getElementById('file-input').addEventListener('change', async function(event) {
-    const file = event.target.files[0];
-    
+  for (file of document.getElementById('file-input').files) {
     console.log("Sending fetch to /upload.");
     const response = await fetch('/upload', {
         method: 'POST',
-        headers: {'Content-Type': 'application/octet-stream', 'X-FileName': event.target.files[0].name},
+        headers: {'Content-Type': 'application/octet-stream', 'X-FileName': file.name, 'X-FileSize': file.size},
         body: file,
     });
 
-    if (!response.ok) {
-      redirectToErrorPage();
-    } else {
-      window.location.reload();
+    if (response.status == 409) {
+      redirectToErrorPage(encodeURI("The file uploaded the same file name as another one in your list."));
+      return;
     }
+
+    if (response.status == 413) {
+      redirectToErrorPage(encodeURI("The file, " + file.name + ", pushes the total size of files over your given limit. Please free up space or try to compress the file."));
+      return;
+    }
+  }
+
+  window.location.reload();
 });
 
 
