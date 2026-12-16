@@ -177,6 +177,7 @@ app.get("/", (req, res) => {
 app.get("/indexscript", (req, res, next) => {
     if (!checkAuth(req)) {
         res.redirect("/login");
+        return;
     }
 
     res.sendFile(path.join(__dirname, "items", "index.js"));
@@ -301,7 +302,7 @@ app.post('/logout', (req, res, next) => {
 app.post("/upload", async function(req, res, next) {
     if (!checkAuth(req)) {
         res.redirect('/login');
-        return
+        return;
     }
 
     const fileName = req.get("X-FileName");
@@ -336,6 +337,21 @@ app.get('/help', (req, res, next) => {
 
 app.get('/errorjs', (req, res, next) => {
     res.sendFile(path.join(__dirname, 'items', 'error.js'));
+});
+
+app.get('/account/:userId', (req, res, next) => {
+    if (!checkAuth(req) || req.params.userId != req.user.id) {
+        res.redirect('/login');
+        return;
+    }
+
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
+    res.sendFile(path.join(__dirname, 'items', 'account.html'));
+});
+
+app.get('/accountjs', (req, res, next) => {
+    res.setHeader("Cache-Control", "private, no-store, max-age=0");
+    res.sendFile(path.join(__dirname, 'items', 'account.js'));
 })
 
 app.listen(PORT, function(err) {

@@ -1,0 +1,163 @@
+<!doctype html>
+<html lang="en">
+  <head>
+    <meta charset="utf-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1" />
+    <meta name="theme-color" content="#10151b" />
+    <title>Cloud | Account</title>
+    <link rel="icon" href="/favicon.ico" type="image/x-icon" />
+    <link rel="stylesheet" href="/default" />
+    <style>
+      .account-page {
+        width: min(100%, 760px);
+        height: min(760px, calc(100vh - 64px));
+        min-height: 360px;
+        display: flex;
+        flex-direction: column;
+        gap: 18px;
+      }
+
+      .account-header {
+        display: flex;
+        align-items: center;
+        gap: 16px;
+        padding: 20px 24px;
+        border: 1px solid rgba(151, 185, 205, .19);
+        border-radius: 16px;
+        background: linear-gradient(145deg, rgba(27, 38, 47, .96), rgba(20, 27, 34, .97));
+        box-shadow: 0 18px 50px rgba(0, 0, 0, .28);
+      }
+
+      .account-header .cloud-mark {
+        flex: 0 0 auto;
+        margin: 0;
+      }
+
+      .account-heading { min-width: 0; }
+      .account-heading h1 { font-size: 1.15rem; letter-spacing: 0; color: #93a2ae; }
+      .account-username {
+        display: block;
+        margin-top: 4px;
+        overflow-wrap: anywhere;
+        color: #f2f8fc;
+        font-size: clamp(1.35rem, 4vw, 1.8rem);
+        font-weight: 700;
+      }
+
+      .settings-area {
+        flex: 1;
+        min-height: 0;
+        overflow-y: auto;
+        padding: 20px;
+        border: 1px solid rgba(151, 185, 205, .19);
+        border-radius: 18px;
+        background: linear-gradient(145deg, rgba(27, 38, 47, .96), rgba(20, 27, 34, .97));
+        box-shadow: 0 24px 70px rgba(0, 0, 0, .32);
+        scrollbar-color: #465865 #171e25;
+        scrollbar-width: thin;
+      }
+
+      .settings-list {
+        display: grid;
+        gap: 12px;
+      }
+
+      .setting-tab {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 12px;
+        padding: 16px;
+        border: 1px solid rgba(151, 185, 205, .16);
+        border-radius: 12px;
+        background: rgba(10, 16, 21, .35);
+      }
+
+      .setting-title {
+        margin-bottom: 4px;
+        color: #e7f1f7;
+        font-size: 2em;
+        font-weight: 600;
+      }
+
+      .setting-tab form {
+        display: flex;
+        flex-direction: column;
+        align-items: stretch;
+        gap: 8px;
+        margin: 0;
+      }
+
+      .setting-button,
+      .setting-text {
+        display: block;
+        min-height: 40px;
+        border: 1px solid rgba(151, 185, 205, .28);
+        border-radius: 8px;
+        font: inherit;
+      }
+
+      .setting-button {
+        width: fit-content;
+        padding: 0 14px;
+        color: #10202a;
+        background: #9bdcff;
+        cursor: pointer;
+      }
+
+      .setting-button:hover { background: #c0ebff; }
+
+      .setting-text {
+        width: auto;
+        padding: 0 10px;
+        color: #f2f8fc;
+        background: #111920;
+      }
+
+      .setting-button:focus-visible,
+      .setting-text:focus-visible {
+        outline: 2px solid #65c9ff;
+        outline-offset: 2px;
+      }
+
+      .account-back {
+        align-self: flex-start;
+        color: #b8e7ff;
+        text-decoration: none;
+      }
+
+      .account-back:hover { text-decoration: underline; }
+      .account-back:focus-visible { outline: 2px solid #65c9ff; outline-offset: 4px; }
+
+      @media (max-width: 520px) {
+        body { padding: 24px 12px; }
+        .account-page { height: calc(100vh - 48px); gap: 12px; }
+        .account-header { padding: 16px; }
+        .settings-area { padding: 14px; }
+      }
+
+      @media (prefers-reduced-motion: reduce) {
+        *, *::before, *::after { animation: none !important; transition: none !important; }
+      }
+    </style>
+  </head>
+  <body>
+    <main class="account-page">
+      <a class="account-back" href="/">← Back to Cloud</a>
+
+      <header class="account-header">
+        <div class="cloud-mark" aria-hidden="true">☁</div>
+        <div class="account-heading">
+          <h1>Account</h1>
+          <strong class="account-username" id="username">Username</strong>
+        </div>
+      </header>
+
+      <section class="settings-area" aria-label="Account settings">
+        <div class="settings-list" id="tab-div">
+        </div>
+      </section>
+    </main>
+    <script src="/accountjs"></script>
+  </body>
+</html>
