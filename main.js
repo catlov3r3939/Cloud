@@ -104,7 +104,30 @@ const getUserById = db.prepare(`
     WHERE id = ?
 `);
 
+const getUserByUserName = db.prepare(`
+    SELECT * FROM users
+    WHERE username = ?
+`);
+
 const app = express();
+
+function removeUser(username) {
+    if (userFound.get(username).found) {
+        const removeUser = db.prepare(`
+            DELETE FROM users
+            WHERE username = ?
+        `)
+
+        const removeFiles = db.prepare(`
+            DELETE FROM files
+            WHERE userId = ?
+        `);
+
+        removeFiles.run(getUserByUserName.get(username).id);
+        removeUser.run(username);
+        fs.rmSync(path.join(__dirname, 'data', username), { recursive: true, force: true });
+    }
+}
 
 function checkAuth(req) {
     if (req.user)
@@ -352,6 +375,14 @@ app.get('/account/:userId', (req, res, next) => {
 app.get('/accountjs', (req, res, next) => {
     res.setHeader("Cache-Control", "private, no-store, max-age=0");
     res.sendFile(path.join(__dirname, 'items', 'account.js'));
+});
+
+app.post('/settings/api/:type', (req, res, next) => {
+    if (decodeURI(req.params.type) == "Delete Account") {
+        removeUser(getUserById.get(req.user.id).username);
+    }
+
+    res.redirect('/login');
 })
 
 app.listen(PORT, function(err) {
