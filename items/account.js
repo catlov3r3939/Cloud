@@ -56,6 +56,7 @@ async function main() {
             typeIn.className = "setting-text";
             typeIn.type = "text";
             typeIn.size = 1;
+            typeIn.name = "passwordString";
             typeIn.placeholder = value[1];
 
             const button = document.createElement('input');

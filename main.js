@@ -129,6 +129,18 @@ function removeUser(username) {
     }
 }
 
+function changePassword(username, password) {
+    if (userFound.get(username).found) {
+        const editUser = db.prepare(`
+            UPDATE users
+            SET hash = ?
+            WHERE id = ?
+        `);
+
+        editUser.run(hashedPassword(password), getUserByUserName.get(username).id);
+    }
+}
+
 function checkAuth(req) {
     if (req.user)
         return true;
@@ -380,6 +392,10 @@ app.get('/accountjs', (req, res, next) => {
 app.post('/settings/api/:type', (req, res, next) => {
     if (decodeURI(req.params.type) == "Delete Account") {
         removeUser(getUserById.get(req.user.id).username);
+    }
+
+    if (decodeURI(req.params.type) == "Change Password") {
+        changePassword(getUserById.get(req.user.id).username, req.body.passwordString);
     }
 
     res.redirect('/login');
