@@ -1,3 +1,4 @@
 data/
 fileinfo.db
 node_modules
+package.json

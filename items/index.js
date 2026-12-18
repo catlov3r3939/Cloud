@@ -156,4 +156,9 @@ document.getElementById('file-input').addEventListener('change', async function(
   window.location.reload();
 });
 
+document.getElementById("account-settings").addEventListener('click', async function(ev) {
+  const userIdentity = await whoAmI();
+  window.location.href = "/account/" + userIdentity.id;
+})
+
 

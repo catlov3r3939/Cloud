@@ -11,10 +11,9 @@ const sqlite = require('better-sqlite3');
 const dotenv = require('dotenv');
 const dateandtime = require('date-and-time');
 const bcrypt = require('bcrypt');
+const check = require('./lib/check.js')
 
-if (!fs.existsSync(path.join(__dirname, 'data'))) {
-    fs.mkdirSync(path.join(__dirname, 'data'));
-}
+check.createEssentials
 
 function logEvent(string, req) {
     const dateObject = new Date();

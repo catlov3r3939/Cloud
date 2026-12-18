@@ -379,6 +379,41 @@ header p {
     outline-offset: 4px;
 }
 
+/* Account settings button */
+.account-settings {
+    position: fixed;
+    z-index: 2;
+    bottom: 24px;
+    left: 50%;
+    transform: translateX(-50%);
+    padding: 12px 22px;
+    border: 1px solid rgba(167, 220, 255, .42);
+    border-radius: 999px;
+    background: linear-gradient(135deg, #263e54, #185d68 55%, #14734f);
+    color: #e9fbff;
+    font: inherit;
+    font-weight: 700;
+    letter-spacing: .01em;
+    cursor: pointer;
+    box-shadow: 0 8px 28px rgba(24, 145, 167, .28), inset 0 1px rgba(255, 255, 255, .2);
+    transition: bottom .2s ease, box-shadow .2s ease, filter .2s ease;
+}
+
+.account-settings:hover {
+    bottom: 27px;
+    filter: brightness(1.12);
+    box-shadow: 0 12px 34px rgba(24, 175, 167, .38), inset 0 1px rgba(255, 255, 255, .28);
+}
+
+.account-settings:active {
+    filter: brightness(.95);
+}
+
+.account-settings:focus-visible {
+    outline: 2px solid #65c9ff;
+    outline-offset: 4px;
+}
+
 @keyframes rise-in {
     from { opacity: 0; transform: translateY(14px); }
     to { opacity: 1; transform: translateY(0); }
@@ -392,7 +427,7 @@ header p {
 /* Mobile layout */
 @media (max-width: 520px) {
     body {
-        padding: 72px 12px 24px;
+        padding: 72px 12px 82px;
     }
 
     .add-file {
