@@ -16,7 +16,8 @@ async function main() {
 
     const settings = new Map([
         ["Delete Account", ["button", "Delete"]],
-        ["Change Password", ["type", "New password here..."]]
+        ["Change Password", ["type", "New password here..."]],
+        ["Delete All Files", ["button", "Delete All"]]
     ])
 
     function settingDiv(title) {

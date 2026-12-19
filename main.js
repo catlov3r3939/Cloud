@@ -28,12 +28,12 @@ function hashedPassword(password) {
     return bcrypt.hashSync(password, salt);
 }
 
-function getDirectorySize(path) {
+function getDirectorySize(pathLoc) {
     let totalSize = 0;
 
-    fs.readdir(path, function(err, files) {
+    fs.readdir(pathLoc, function(err, files) {
         files.forEach(function(file) {
-            var stats = fs.statSync(path.join(path, file));
+            var stats = fs.statSync(path.join(pathLoc, file));
 
             totalSize += stats.size;
         })
@@ -43,12 +43,11 @@ function getDirectorySize(path) {
 }
 
 dotenv.config();
-const PORT = 4000;
 
 console.log("CLOUD " + process.env.VERSION + "\n");
 
 console.log("Password and username for Cloud server is:\nPassword: " + process.env.PASSWORD + "\nUsername: " + process.env.USERNAME + "\n\n");
-console.log("Go to http://localhost:" + PORT + "/ to see your server.");
+console.log("Go to http://localhost:" + process.env.PORT + "/ to see your server.");
 
 if (process.env.BUILD != "FullProduct") {
     console.log("NOTE: This app is not fully finished and might contain bugs. Please do not use for any professional reasons.");
@@ -155,6 +154,16 @@ function userFolderManage(username) {
     }
 
     return loc;
+}
+
+function deleteUserFiles(username, id) {
+    const pathDir = userFolderManage(username);
+
+    fs.readdirSync(pathDir).forEach((file) => {
+        const fullPath = path.join(pathDir, file);
+        fs.unlinkSync(fullPath);
+        remove.run(file, id);
+    });
 }
 
 passport.use(
@@ -384,11 +393,19 @@ app.get('/account/:userId', (req, res, next) => {
 });
 
 app.get('/accountjs', (req, res, next) => {
+    if (!checkAuth(req)) {
+        res.redirect('/login');
+    }
+
     res.setHeader("Cache-Control", "private, no-store, max-age=0");
     res.sendFile(path.join(__dirname, 'items', 'account.js'));
 });
 
 app.post('/settings/api/:type', (req, res, next) => {
+    if (!checkAuth(req)) {
+        res.redirect('/login');
+    }
+
     if (decodeURI(req.params.type) == "Delete Account") {
         removeUser(getUserById.get(req.user.id).username);
     }
@@ -397,9 +414,13 @@ app.post('/settings/api/:type', (req, res, next) => {
         changePassword(getUserById.get(req.user.id).username, req.body.passwordString);
     }
 
-    res.redirect('/login');
+    if (decodeURI(req.params.type) == "Delete All Files") {
+        deleteUserFiles(getUserById.get(req.user.id).username, req.user.id)
+    }
+
+    res.redirect('/');
 })
 
-app.listen(PORT, function(err) {
+app.listen(process.env.PORT, function(err) {
     if (err) console.log("ERROR!");
 });
